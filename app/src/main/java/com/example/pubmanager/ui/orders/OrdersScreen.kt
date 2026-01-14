@@ -6,44 +6,22 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateMapOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -57,25 +35,23 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.pubmanager.R
+import com.example.pubmanager.drive.DriveUploader
 import com.example.pubmanager.ui.common.CrudScaffold
 import com.example.pubmanager.ui.common.HasId
 import com.example.pubmanager.ui.common.isOnline
 import com.example.pubmanager.ui.emails.EmailUi
 import com.example.pubmanager.ui.families.FamilyUi
-import com.example.pubmanager.ui.orders.OrderUi
 import com.example.pubmanager.ui.products.ProductUi
 import kotlinx.coroutines.launch
 import java.io.ByteArrayOutputStream
+import java.io.File as JavaFile
+import java.math.BigDecimal
+import java.math.RoundingMode
 import java.util.Locale
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
-import java.math.BigDecimal
-import java.math.RoundingMode
-import com.example.pubmanager.drive.DriveUploader
-import java.io.File as JavaFile
-
-import com.google.android.gms.auth.api.signin.GoogleSignIn // ✅ חדש
-import com.google.android.gms.common.api.ApiException // ✅ חדש
+import com.google.android.gms.auth.api.signin.GoogleSignIn
+import com.google.android.gms.common.api.ApiException
 
 private data class OrderRowUi(
     override val id: Long,
@@ -166,11 +142,11 @@ fun OrdersScreen(
 
     val totalWeight = 0.8f
     val totalStartPadding = 50.dp
+    val productsAreaWeight = 2.0f
     val totalToButtonsGap = 22.dp
 
-    val buttonsAreaWeight = 1.35f
-    val productsAreaWeight = 2.0f
-    val headerBtnPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp)
+    val headerBtnShape = RoundedCornerShape(16.dp)
+    val headerBtnPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
 
     val orderRows = remember(eventId, families, products, orders, context, familyById, productById) {
         val ordersForEvent = orders.filter { it.eventId == eventId }
@@ -338,7 +314,7 @@ fun OrdersScreen(
             sidePanel = {
                 if (!isAdding) {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Button(
@@ -350,14 +326,20 @@ fun OrdersScreen(
                                 initQuantitiesAllZero()
                                 focusManager.clearFocus()
                             },
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(72.dp),
+                            shape = RoundedCornerShape(16.dp),
+                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp)
                         ) {
+                            Icon(Icons.Default.Add, contentDescription = null)
+                            Spacer(Modifier.width(6.dp))
                             Text(
                                 text = txtAdd,
                                 maxLines = 2,
-                                softWrap = true,
                                 overflow = TextOverflow.Clip,
-                                textAlign = TextAlign.Center
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.weight(1f)
                             )
                         }
 
@@ -368,16 +350,16 @@ fun OrdersScreen(
                                 focusManager.clearFocus()
                                 onSendClick()
                             },
-                            modifier = Modifier.weight(1f),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF43A047))
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(56.dp),
+                            shape = RoundedCornerShape(16.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF43A047)),
+                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp)
                         ) {
-                            Text(
-                                text = txtSend,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Clip,
-                                textAlign = TextAlign.Center
-                            )
+                            Icon(Icons.Default.Email, contentDescription = null)
+                            Spacer(Modifier.width(10.dp))
+                            Text(text = txtSend, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
 
                         Button(
@@ -386,16 +368,16 @@ fun OrdersScreen(
                                 focusManager.clearFocus()
                                 onItemsClick()
                             },
-                            modifier = Modifier.weight(1f),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF9E9E9E))
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(56.dp),
+                            shape = RoundedCornerShape(16.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF9E9E9E)),
+                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp)
                         ) {
-                            Text(
-                                text = txtItems,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Clip,
-                                textAlign = TextAlign.Center
-                            )
+                            Icon(Icons.Default.Inventory2, contentDescription = null)
+                            Spacer(Modifier.width(10.dp))
+                            Text(text = txtItems, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 } else {
@@ -409,7 +391,9 @@ fun OrdersScreen(
                         value = familySearch,
                         onValueChange = { familySearch = it },
                         label = { Text(txtSearchFamily) },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp),
+                        singleLine = true
                     )
 
                     Spacer(modifier = Modifier.height(8.dp))
@@ -418,23 +402,23 @@ fun OrdersScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(160.dp)
-                            .background(Color(0xFFF5F5F5))
-                            .padding(6.dp)
+                            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp))
+                            .padding(8.dp)
                     ) {
                         items(filteredFamilies) { fam ->
                             val isPicked = pickedFamilyId == fam.id
-                            val bg = if (isPicked) Color(0xFFFFE0B2) else Color.Transparent
+                            val bg = if (isPicked) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent
 
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .background(bg)
+                                    .background(bg, RoundedCornerShape(12.dp))
                                     .clickable {
                                         pickedFamilyId = fam.id
                                         selectedFamilyId = fam.id
                                         focusManager.clearFocus()
                                     }
-                                    .padding(vertical = 8.dp, horizontal = 6.dp),
+                                    .padding(vertical = 10.dp, horizontal = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(text = "${fam.firstName} ${fam.lastName}")
@@ -454,8 +438,8 @@ fun OrdersScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(260.dp)
-                            .background(Color(0xFFF5F5F5))
-                            .padding(6.dp)
+                            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp))
+                            .padding(8.dp)
                     ) {
                         items(products) { p ->
                             val qty = qtyState[p.id] ?: 0
@@ -463,7 +447,7 @@ fun OrdersScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = 6.dp, horizontal = 4.dp),
+                                    .padding(vertical = 8.dp, horizontal = 6.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
@@ -479,7 +463,8 @@ fun OrdersScreen(
                                     modifier = Modifier.weight(0.7f),
                                     fontSize = 16.sp,
                                     maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    overflow = TextOverflow.Ellipsis,
+                                    textAlign = TextAlign.End
                                 )
 
                                 Row(
@@ -493,7 +478,8 @@ fun OrdersScreen(
                                             if (current > 0) qtyState[p.id] = current - 1
                                         },
                                         modifier = Modifier.size(40.dp),
-                                        contentPadding = PaddingValues(0.dp)
+                                        contentPadding = PaddingValues(0.dp),
+                                        shape = RoundedCornerShape(12.dp)
                                     ) {
                                         Text(
                                             text = stringResource(R.string.minus),
@@ -516,7 +502,8 @@ fun OrdersScreen(
                                             qtyState[p.id] = current + 1
                                         },
                                         modifier = Modifier.size(40.dp),
-                                        contentPadding = PaddingValues(0.dp)
+                                        contentPadding = PaddingValues(0.dp),
+                                        shape = RoundedCornerShape(12.dp)
                                     ) {
                                         Text(
                                             text = stringResource(R.string.plus),
@@ -533,7 +520,7 @@ fun OrdersScreen(
                     Spacer(modifier = Modifier.height(12.dp))
 
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Button(
@@ -579,143 +566,162 @@ fun OrdersScreen(
 
                                 resetForm()
                             },
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(56.dp),
+                            shape = RoundedCornerShape(16.dp),
+                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp)
                         ) { Text(txtSave, maxLines = 1) }
 
                         OutlinedButton(
                             onClick = { resetForm() },
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(56.dp),
+                            shape = RoundedCornerShape(16.dp)
                         ) { Text(txtCancel, maxLines = 1) }
                     }
                 }
             },
 
             tableHeader = { hasSelection ->
-                Text(
-                    text = txtFamily,
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1.2f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                Column(modifier = Modifier.fillMaxWidth()) {
 
-                Row(
-                    modifier = Modifier
-                        .weight(productsAreaWeight)
-                        .horizontalScroll(productsScrollState),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    products.forEach { p ->
-                        Box(modifier = Modifier.width(productColWidth)) {
-                            Text(
-                                text = p.name,
-                                style = MaterialTheme.typography.titleMedium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 10.dp),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+
+                            Button(
+                                onClick = {
+                                    val famId = selectedFamilyId
+                                    val row = orderRows.firstOrNull { it.familyId == famId }
+
+                                    if (row == null) {
+                                        scope.launch {
+                                            snackbarHostState.showSnackbar(
+                                                message = msgNoOrderForUpdate,
+                                                duration = SnackbarDuration.Short
+                                            )
+                                        }
+                                        return@Button
+                                    }
+
+                                    isAdding = true
+                                    isEditMode = true
+
+                                    pickedFamilyId = row.familyId
+                                    familySearch = row.familyFullName
+
+                                    qtyState.clear()
+                                    products.forEach { p -> qtyState[p.id] = row.quantitiesByProduct[p.id] ?: 0 }
+
+                                    focusManager.clearFocus()
+                                },
+                                enabled = hasSelection,
+                                shape = headerBtnShape,
+                                contentPadding = headerBtnPadding,
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFA726))
+                            ) {
+                                Icon(Icons.Default.Edit, contentDescription = null)
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    text = txtUpdate,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+
+                            Button(
+                                onClick = {
+                                    val famId = selectedFamilyId
+                                    if (famId == null) {
+                                        scope.launch {
+                                            snackbarHostState.showSnackbar(
+                                                message = msgNoOrderForDelete,
+                                                duration = SnackbarDuration.Short
+                                            )
+                                        }
+                                        return@Button
+                                    }
+                                    pendingDeleteFamilyId = famId
+                                    showDeleteDialog = true
+                                    focusManager.clearFocus()
+                                },
+                                enabled = hasSelection,
+                                shape = headerBtnShape,
+                                contentPadding = headerBtnPadding,
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE53935))
+                            ) {
+                                Icon(Icons.Default.Delete, contentDescription = null)
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    text = txtDelete,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
                         }
                     }
-                }
 
-                Text(
-                    text = txtTotal,
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier
-                        .weight(totalWeight)
-                        .padding(start = totalStartPadding),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Start
-                )
-
-                Spacer(modifier = Modifier.width(totalToButtonsGap))
-
-                Column(
-                    modifier = Modifier.weight(buttonsAreaWeight),
-                    verticalArrangement = Arrangement.Center
-                ) {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Button(
-                            onClick = {
-                                val famId = selectedFamilyId
-                                val row = orderRows.firstOrNull { it.familyId == famId }
+                        Text(
+                            text = txtFamily,
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.weight(1.2f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
 
-                                if (row == null) {
-                                    scope.launch {
-                                        snackbarHostState.showSnackbar(
-                                            message = msgNoOrderForUpdate,
-                                            duration = SnackbarDuration.Short
-                                        )
-                                    }
-                                    return@Button
-                                }
-
-                                isAdding = true
-                                isEditMode = true
-
-                                pickedFamilyId = row.familyId
-                                familySearch = row.familyFullName
-
-                                qtyState.clear()
-                                products.forEach { p -> qtyState[p.id] = row.quantitiesByProduct[p.id] ?: 0 }
-
-                                focusManager.clearFocus()
-                            },
-                            enabled = hasSelection,
-                            modifier = Modifier.weight(1f),
-                            contentPadding = headerBtnPadding,
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFA726))
+                        Row(
+                            modifier = Modifier
+                                .weight(productsAreaWeight)
+                                .horizontalScroll(productsScrollState),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Text(
-                                text = txtUpdate,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Clip,
-                                fontSize = 12.sp,
-                                textAlign = TextAlign.Center
-                            )
+                            products.forEach { p ->
+                                Box(modifier = Modifier.width(productColWidth)) {
+                                    Text(
+                                        text = p.name,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
                         }
 
-                        Button(
-                            onClick = {
-                                val famId = selectedFamilyId
-                                if (famId == null) {
-                                    scope.launch {
-                                        snackbarHostState.showSnackbar(
-                                            message = msgNoOrderForDelete,
-                                            duration = SnackbarDuration.Short
-                                        )
-                                    }
-                                    return@Button
-                                }
-                                pendingDeleteFamilyId = famId
-                                showDeleteDialog = true
-                                focusManager.clearFocus()
-                            },
-                            enabled = hasSelection,
-                            modifier = Modifier.weight(1f),
-                            contentPadding = headerBtnPadding,
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE53935))
-                        ) {
-                            Text(
-                                text = txtDelete,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Clip,
-                                fontSize = 12.sp,
-                                textAlign = TextAlign.Center
-                            )
-                        }
+                        Text(
+                            text = txtTotal,
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier
+                                .weight(totalWeight)
+                                .padding(start = totalStartPadding),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.Start
+                        )
+
+                        Spacer(modifier = Modifier.width(totalToButtonsGap))
                     }
                 }
             },
 
             rowContent = { row: OrderRowUi, isSelected, onClick ->
-                val background = if (isSelected) Color(0xFFFFE0B2) else Color.Transparent
+                val background =
+                    if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                    else Color.Transparent
 
                 val requester = remember(row.familyId) { BringIntoViewRequester() }
                 DisposableEffect(row.familyId) {
@@ -727,12 +733,12 @@ fun OrdersScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .bringIntoViewRequester(requester)
-                        .background(background)
+                        .background(background, RoundedCornerShape(12.dp))
                         .clickable {
                             onClick()
                             focusManager.clearFocus()
                         }
-                        .padding(vertical = 8.dp, horizontal = 6.dp),
+                        .padding(vertical = 10.dp, horizontal = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
@@ -756,7 +762,8 @@ fun OrdersScreen(
                                     text = q.toString(),
                                     fontSize = 16.sp,
                                     maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    overflow = TextOverflow.Ellipsis,
+                                    textAlign = TextAlign.Center
                                 )
                             }
                         }
@@ -774,7 +781,6 @@ fun OrdersScreen(
                     )
 
                     Spacer(modifier = Modifier.width(totalToButtonsGap))
-                    Spacer(modifier = Modifier.weight(buttonsAreaWeight))
                 }
             },
 
@@ -959,7 +965,6 @@ fun OrdersScreen(
                                 }
                             }
 
-                            // ✅ חדש: אם אין חשבון מחובר - עושים sign-in ואז ממשיכים
                             val account = GoogleSignIn.getLastSignedInAccount(context)
                             if (account == null) {
                                 pendingDriveUpload = doUploadAndSend
@@ -1024,15 +1029,12 @@ fun OrdersScreen(
                 }
             )
         }
+
     }
 }
 
 private fun round1(d: Double): Double =
     BigDecimal.valueOf(d).setScale(1, RoundingMode.HALF_UP).toDouble()
-
-/* =========================================================================================
-   Excel helpers
-   ========================================================================================= */
 
 private fun buildExcelFileName(eventName: String, eventDateText: String): String {
     val safeName = sanitizeFileName(eventName).ifBlank { "אירוע" }

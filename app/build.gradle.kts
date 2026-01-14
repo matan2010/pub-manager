@@ -26,6 +26,8 @@ android {
             versionCode = 1
             versionName = "1.0.0"
 
+            multiDexEnabled = true
+
             testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         }
 
@@ -113,7 +115,7 @@ dependencies {
     implementation("com.google.http-client:google-http-client-gson:1.43.3")
     implementation("com.google.http-client:google-http-client-android:1.43.3")
 
-
-
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
+
+    implementation("androidx.multidex:multidex:2.0.1")
 }
